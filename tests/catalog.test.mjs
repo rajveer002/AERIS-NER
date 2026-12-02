@@ -1,0 +1,16 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {normalize,selectEvents,distanceKm,feedState} from "../docs/catalog.mjs";
+const t=Date.UTC(2026,0,1);
+const feature=(id,lat,lon,mag=4,time=t-1000)=>({id,geometry:{type:"Point",coordinates:[lon,lat,10]},properties:{type:"earthquake",mag,time,updated:time,place:"Test",url:"https://earthquake.usgs.gov/earthquakes/eventpage/"+id}});
+const catalog=(features)=>normalize({type:"FeatureCollection",metadata:{generated:t},features});
+test("distance identical and known equatorial degree",()=>{assert.equal(distanceKm(0,0,0,0),0);assert.ok(Math.abs(distanceKm(0,0,0,1)-111.195)<.01);assert.ok(distanceKm(0,179.9,0,-179.9)<23)});
+test("bad coordinates rejected",()=>{assert.throws(()=>distanceKm(91,0,0,0));assert.throws(()=>distanceKm(NaN,0,0,0))});
+test("invalid catalog rejected",()=>assert.throws(()=>normalize({})));
+test("normalization skips malformed and non-earthquake events",()=>{const e=feature("a",0,0);const bad=feature("b",91,0);const blast=feature("c",0,0);blast.properties.type="quarry blast";const c=catalog([e,bad,blast,null]);assert.equal(c.events.length,1);assert.equal(c.skipped,3)});
+test("deduplication preserves latest update and rejects external links",()=>{const a=feature("a",0,0),b=structuredClone(a);b.properties.updated++;b.properties.mag=5;b.properties.url="javascript:alert(1)";const c=catalog([a,b]);assert.equal(c.events.length,1);assert.equal(c.events[0].mag,5);assert.equal(c.events[0].url,null)});
+const filters={lat:0,lon:0,radius:250,days:7,mag:2.5,sort:"nearest"};
+test("filters radius, time and magnitude",()=>{const c=catalog([feature("a",0,1),feature("b",0,5),feature("c",0,.1,1),feature("d",0,.1,4,t-8*86400000),feature("e",0,.2)]);assert.deepEqual(selectEvents(c,filters).map(x=>x.id),["e","a"])});
+test("sort by magnitude and recent",()=>{const c=catalog([feature("a",0,0,5,t-10000),feature("b",0,1,4,t-2000)]);assert.equal(selectEvents(c,{...filters,sort:"magnitude"})[0].id,"a");assert.equal(selectEvents(c,{...filters,sort:"recent"})[0].id,"b")});
+test("empty results and invalid filters",()=>{assert.deepEqual(selectEvents(catalog([]),filters),[]);assert.throws(()=>selectEvents(catalog([]),{...filters,radius:NaN}))});
+test("freshness and clock mismatch",()=>{assert.equal(feedState(t,t+1000),"recent");assert.equal(feedState(t,t+3600001),"older than one hour");assert.equal(feedState(t,t-300001),"clock mismatch")});

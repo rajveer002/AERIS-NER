@@ -1,0 +1,51 @@
+# AERIS-NER | Seismic event explorer
+
+**UNFINISHED / research prototype.** An independent, AI-assisted student project for Northeast India. The original phase-one project investigated landslide risk; this release provides a genuinely usable earthquake catalog explorer while the landslide research remains unfinished.
+
+[Open the web explorer](https://rajveer002.github.io/AERIS-NER/)
+
+## What works
+
+- USGS global M2.5+ 30-day earthquake feed, with an explicitly dated bundled snapshot when upstream access fails.
+- Eight Northeast Indian reference cities plus manually entered coordinates; radius, magnitude and time-window filtering; deterministic sorting and paginated results.
+- Great-circle epicenter distances, depths, IST origin times, review status, official event links and JSON export with provenance.
+- Validation, duplicate handling and rejection of non-earthquake records. Coordinates stay in the browser; no location permissions or third-party analytics.
+- Static, no-account web deployment and a preserved local FastAPI research scaffold.
+
+## Run and verify
+
+Requires Python 3 for local hosting and Node.js 20+ for browser-module tests.
+
+```bash
+python -m http.server 8000 --directory docs
+# Open http://localhost:8000
+node --test tests/catalog.test.mjs
+```
+
+The browser queries the official USGS feed directly; if it fails, the app retains the saved snapshot and explicitly states the source and catalog generation time. Time windows are anchored to the selected catalog, not the user's wall clock. The snapshot is not automatically refreshed in the repository. The catalog can omit earthquakes, especially small local events, and records may be revised. The city centers are approximate reference points, not user locations.
+
+## Safety and research boundaries
+
+This is **not** an earthquake prediction, earthquake early-warning, landslide prediction or emergency response service. Magnitude and epicenter distance are not shaking intensity, damage or hazard. Do not rely on this tool for safety decisions. The original hardcoded landslide demo is isolated from the public UI and explicitly illustrative. No AI model is claimed to have been trained or validated. Future work requires independent review and authoritative regional rainfall, terrain, geology and field datasets.
+
+Sources: [USGS GeoJSON feed documentation](https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php), [USGS developer resources](https://earthquake.usgs.gov/data/software/), [India National Center for Seismology](https://seismo.gov.in/). USGS records are attributed to the source and original event pages.
+
+## Original backend scaffold (unfinished)
+
+```bash
+python -m pip install -r backend/requirements.txt httpx pytest
+python -m pytest tests/test_api.py
+python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8001
+```
+
+The backend is not required by the static website. It retains health and clearly labeled demo endpoints, not validated hazard assessment. Do not expose it as an operational warning system.
+
+## Browser verification
+
+The optional smoke test exercises the browser with deterministic USGS-shaped responses and a simulated upstream failure, checking the filters, event links, export availability, pagination, provenance and exact 1200px/390px viewports.
+
+```bash
+python browser_smoke.py --browser /path/to/chromium
+```
+
+This is not an independent scientific validation or a guarantee of continuous upstream access.
