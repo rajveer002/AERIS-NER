@@ -49,3 +49,9 @@ python browser_smoke.py --browser /path/to/chromium
 ```
 
 This is not an independent scientific validation or a guarantee of continuous upstream access.
+
+## Interactive geospatial interface
+
+[Original project video](https://youtu.be/mhWP9C1C5-8) is the earlier design reference. This rebuilt interface uses MapLibre GL JS 4.7.1, OpenFreeMap (OpenStreetMap-based geography) and AWS Terrarium elevation tiles. India and region camera transitions, chronological recorded-event playback, epicenter selection and optional 3D terrain are included. The optional rain animation is illustrative only, not observed rainfall or a risk forecast. Map tiles require internet access; the catalog table remains usable if WebGL or tiles fail. The map browser smoke test uses a controlled local basemap and simulated upstream responses; external map and elevation endpoints were separately reachable during development, but full live terrain rendering has not been verified.
+
+MapLibre license is included under docs/vendor; basemap and elevation attribution is displayed in the map.

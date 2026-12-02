@@ -1,11 +1,12 @@
 import {FEED,CITIES,normalize,selectEvents,feedState} from "./catalog.mjs";
+import {initMap,updateMap,focusEvent} from "./map.mjs";
 const $=id=>document.getElementById(id),PAGE=20;
 let catalog=null,results=[],page=0,applied=null,source="snapshot",loading=false;
 const fmt=new Intl.NumberFormat("en-IN",{maximumFractionDigits:1});
 const ist=new Intl.DateTimeFormat("en-IN",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Kolkata"});
 const time=n=>ist.format(n)+" IST";
 function setCity(){const c=CITIES[$("city").value];if(c){$("lat").value=c.lat;$("lon").value=c.lon}}
-$("city").addEventListener("change",setCity);setCity();
+$("city").addEventListener("change",setCity);setCity();initMap();
 for(const id of ["lat","lon"])$(id).addEventListener("input",()=>{$("city").value="custom"});
 function node(tag,text){const n=document.createElement(tag);n.textContent=text;return n}
 function filters(){return {lat:$("lat").valueAsNumber,lon:$("lon").valueAsNumber,radius:Number($("radius").value),days:Number($("days").value),mag:Number($("mag").value),sort:$("sort").value}}
@@ -16,7 +17,7 @@ function updateStatus(extra=""){
 }
 function apply(f=filters()){
  if(!catalog)return;
- try{results=selectEvents(catalog,f);applied=f;page=0;render()}catch(e){$("result-note").textContent=e.message}
+ try{results=selectEvents(catalog,f);applied=f;page=0;render();updateMap(results,applied)}catch(e){$("result-note").textContent=e.message}
 }
 function render(){
  const summary=$("summary");summary.replaceChildren();
@@ -30,6 +31,7 @@ function render(){
  for(const e of results.slice(page*PAGE,(page+1)*PAGE)){
   const tr=node("tr",""),place=node("td","");
   if(e.url){const a=node("a",e.place);a.href=e.url;a.target="_blank";a.rel="noopener noreferrer";place.append(a)}else place.textContent=e.place;
+  const locate=node("button","Locate on map");locate.type="button";locate.className="locate secondary";locate.addEventListener("click",()=>focusEvent(e));place.append(locate);
   tr.append(place);
   for(const x of [fmt.format(e.mag),fmt.format(e.distance)+" km",fmt.format(e.depth)+" km",time(e.time),e.status])tr.append(node("td",x));
   tbody.append(tr)

@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 import argparse
 import subprocess
 import re
+import json
 
 ROOT=Path(__file__).resolve().parent
 CHECK=r"""<script>
@@ -20,7 +21,7 @@ window.fetch=(url,options)=>{
 };
 const started=Date.now();
 const timer=setInterval(()=>{
- if(document.querySelector("#refresh").disabled || !document.querySelector("#summary .stat")){
+ if(document.querySelector("#refresh").disabled || !document.querySelector("#summary .stat") || (location.search.includes("map") && document.querySelector("#map-region").disabled)){
    if(Date.now()-started<15000)return;
  }
  clearInterval(timer);
@@ -46,6 +47,22 @@ const timer=setInterval(()=>{
      document.querySelector("#prev").click();
      check(document.querySelector("#pageinfo").textContent===prev,"previous page failed");
    }
+   if(location.search.includes("map")){
+     check(!document.querySelector("#map-region").disabled,"map did not initialize");
+     check(document.querySelector("#aeris-map canvas"),"map canvas missing");
+     const slider=document.querySelector("#map-timeline");
+     check(Number(slider.max)>0,"timeline unavailable");
+     slider.value="0";slider.dispatchEvent(new Event("input"));
+     check(document.querySelector("#map-time").textContent.includes("1 of"),"timeline did not update");
+     document.querySelector("#map-reset").click();
+     check(Number(slider.value)===Number(slider.max),"show all failed");
+     document.querySelector(".locate").click();
+     check(document.querySelector("#map-event a"),"selected event details missing");
+     document.querySelector("#map-rain").click();
+     check(!document.querySelector("#rain-label").hidden,"simulation label missing");
+     document.querySelector("#map-rain").click();
+     check(document.querySelector("#rain-label").hidden,"rain toggle failed");
+   }
    check(document.documentElement.scrollWidth<=window.innerWidth+1,"page overflow");
  }catch(e){failures.push(String(e))}
  document.body.dataset.smoke=failures.length?"FAIL":"PASS";
@@ -61,10 +78,16 @@ class Handler(SimpleHTTPRequestHandler):
         elif self.path.startswith("/wrapper"):
             width=390 if "mobile" in self.path else 1200
             mode="offline" if "offline" in self.path else "live"
+            if "map" in self.path:mode+="-map"
             data=(f'<html><body><iframe style="border:0;width:{width}px;height:850px" src="/smoke?{mode}"></iframe>'
                   '<script>let t=setInterval(()=>{let b=document.querySelector("iframe").contentDocument?.body;'
                   'if(b?.dataset.smoke){clearInterval(t);document.body.dataset.smoke=b.dataset.smoke;'
                   'document.body.dataset.width=b.dataset.width;document.body.dataset.errors=b.dataset.errors;}},100)</script></body></html>').encode()
+        elif self.path.startswith("/map.mjs"):
+            data=(ROOT/"docs/map.mjs").read_text(encoding="utf-8").replace(
+                '"https://tiles.openfreemap.org/styles/liberty"',
+                '{"version":8,"sources":{},"layers":[{"id":"background","type":"background","paint":{"background-color":"#e2e9de"}}]}').encode()
+            self.send_response(200);self.send_header("Content-Type","text/javascript; charset=utf-8");self.end_headers();self.wfile.write(data);return
         else:
             return super().do_GET()
         self.send_response(200);self.send_header("Content-Type","text/html; charset=utf-8");self.end_headers();self.wfile.write(data)
@@ -74,9 +97,9 @@ def run(browser):
     server=ThreadingHTTPServer(("127.0.0.1",0),partial(Handler,directory=ROOT/"docs"))
     Thread(target=server.serve_forever,daemon=True).start()
     try:
-        for mode,width in (("live",1200),("offline-mobile",390)):
+        for mode,width in (("live-map",1200),("offline-mobile-map",390)):
             with TemporaryDirectory() as temp:
-                out=subprocess.run([str(browser),"--headless=new","--disable-gpu","--no-first-run",
+                out=subprocess.run([str(browser),"--headless=new","--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader","--no-first-run",
                     f"--user-data-dir={temp}","--window-size=1400,1000","--virtual-time-budget=18000","--dump-dom",
                     f"http://127.0.0.1:{server.server_port}/wrapper?{mode}"],capture_output=True,timeout=50)
                 dom=out.stdout.decode(errors="replace")
