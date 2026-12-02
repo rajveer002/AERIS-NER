@@ -1,15 +1,22 @@
 import {setRainStrength} from "./map.mjs";
+import {scenarioAt,assessScenario} from "./assessment.mjs";
 const $=id=>document.getElementById(id);
 let timer=null;
-export function scenarioAt(progress){
- const p=Math.max(0,Math.min(100,progress))/100;
- return {hours:12*p,rain:24+156*p**1.4,soil:46+48*p,temp:24-4*p,move:12*p**3,stage:p<.2?"Baseline":p<.55?"Increasing rainfall":p<.85?"Saturation exercise":"Peak scenario"};
-}
 function render(){
  const p=Number($("scenario-progress").value),v=scenarioAt(p);
  $("scenario-stage").textContent=v.stage;$("scenario-time").textContent=v.hours.toFixed(1)+" h / simulated";
  $("sim-rain").textContent=v.rain.toFixed(1)+" mm/24h";$("sim-soil").textContent=v.soil.toFixed(1)+"%";
  $("sim-temp").textContent=v.temp.toFixed(1)+" °C";$("sim-move").textContent=v.move.toFixed(1)+" mm";
+ const assessment=assessScenario(v);
+ $("exercise-score").textContent=assessment.index.toFixed(1)+" / 100";
+ $("exercise-score-bar").value=assessment.index;
+ const drivers=$("exercise-drivers");drivers.replaceChildren();
+ for(const f of assessment.contributions){
+  const row=document.createElement("div");row.className="driver-row";
+  const label=document.createElement("span");label.textContent=f.label;
+  const value=document.createElement("strong");value.textContent=f.points.toFixed(1)+" / "+f.weight;
+  row.append(label,value);drivers.append(row);
+ }
  setRainStrength(p/100);
 }
 function pause(){if(timer!==null)clearInterval(timer);timer=null;$("scenario-start").disabled=false;$("scenario-pause").disabled=true}

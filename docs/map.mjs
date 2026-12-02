@@ -74,6 +74,7 @@ export function initMap(){
  try{
   map=new maplibregl.Map({container:"aeris-map",style:"https://tiles.openfreemap.org/styles/liberty",center:[80,23],zoom:3.6,maxPitch:75,attributionControl:true,renderWorldCopies:false});
   map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),"top-right");
+  if(typeof ResizeObserver!=="undefined"){const observer=new ResizeObserver(()=>map.resize());observer.observe($("aeris-map"));window.addEventListener("pagehide",()=>observer.disconnect(),{once:true})}
   const timeout=setTimeout(()=>{if(!ready)mapMessage("Map tiles or WebGL unavailable. Use the event table below; retry by reloading.")},15000);
   map.on("error",()=>{sceneError=true;mapMessage(ready?"Map or elevation tile request failed; some geography may be missing. Event table remains available.":"Map data unavailable or still loading; event table remains available.")});
   map.once("load",()=>{clearTimeout(timeout);try{addLayers();ready=true;enableControls(true);mapMessage(sceneError?"Map loaded with tile errors. Geography may be incomplete.":"Interactive map · observed events only");render()}catch(e){mapMessage("Map initialization failed; use the event table.");console.warn(e)}});

@@ -67,3 +67,9 @@ Originally proposed by **The Builders** for SIH26001, TEKATHON-5.0 (2026). Obser
 The pilot weather panel uses Open-Meteo grid-model estimates for an approximate Meghalaya reference point. It totals rain only through the last completed model hour, rejects missing intervals rather than treating them as zero, displays volumetric surface soil water (not percent saturation), and distinguishes fresh source responses, dated offline snapshots, and separate synthetic simulations. Ground displacement is not measured.
 
 Reference resources from the original proposal: [GSI Bhusanket](https://bhusanket.gsi.gov.in/), [ISRO Landslide Atlas](https://www.isro.gov.in/Landslide_Atlas_India.html), [NDMA SACHET](https://sachet.ndma.gov.in/), [Open-Meteo](https://open-meteo.com/). The first three are reference links, not integrated data feeds.
+
+## Explainable scenario assessment (simulation only)
+
+The exercise index reproduces the original proposal's 0?100 explanatory interaction without presenting arbitrary weights as scientific risk. The three contributions are 40 ? min(1, rain/180), 35 ? saturation/100, and 25 ? min(1, displacement/12). All inputs are synthetic; temperature is displayed for context but not scored. The function rejects REAL and OFFLINE modes. No thresholds, probabilities, operational advice, historical match scores, or ground-sensor measurements are claimed. The weights require independent calibration before any real assessment could be considered.
+
+Infrastructure data readiness: an attempted bounded OpenStreetMap Overpass extraction returned an HTTP 406 at the primary endpoint and timed out at the alternate endpoint. No verified inventory was obtained, so infrastructure exposure remains unavailable; the UI links to authoritative reference resources without claiming integration. The map-first desktop workspace now constrains sidebar scrolling separately from the map.

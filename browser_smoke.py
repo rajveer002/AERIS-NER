@@ -74,12 +74,17 @@ const timer=setInterval(()=>{
      check(document.querySelector("#scenario-stage").textContent==="Saturation exercise","scenario stage incorrect");
      check(parseFloat(document.querySelector("#sim-rain").textContent)>100,"rainfall input did not advance");
      check(parseFloat(document.querySelector("#sim-soil").textContent)>80,"soil input did not advance");
+     const score=parseFloat(document.querySelector("#exercise-score").textContent);
+     check(score>60&&score<100,"scenario assessment did not update");
+     check(document.querySelectorAll("#exercise-drivers .driver-row").length===3,"driver explanation missing");
+
      document.querySelector("#scenario-start").click();
      check(!document.querySelector("#scenario-pause").disabled,"scenario start failed");
      document.querySelector("#scenario-pause").click();
      check(document.querySelector("#scenario-pause").disabled,"scenario pause failed");
      document.querySelector("#scenario-reset").click();
      check(progress.value==="0" && document.querySelector("#sim-rain").textContent.startsWith("24.0"),"scenario reset failed");
+     check(parseFloat(document.querySelector("#exercise-score").textContent)<score,"assessment reset failed");
      check(document.querySelector("#rain-label").hidden,"scenario reset left rain enabled");
      const toggle=document.querySelector("#layer-events");toggle.click();check(!toggle.checked,"overlay toggle failed");toggle.click();
      document.querySelector("#map-region").click();
