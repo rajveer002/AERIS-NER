@@ -13,6 +13,10 @@ ROOT=Path(__file__).resolve().parent
 CHECK=r"""<script>
 const realFetch=window.fetch.bind(window);
 window.fetch=(url,options)=>{
+ if(String(url).startsWith("https://api.open-meteo.com/")){
+   if(location.search.includes("offline"))return Promise.reject(new Error("simulated weather outage"));
+   return realFetch("./weather-snapshot.json",options).then(async r=>{const d=await r.json();const shift=(Math.floor(Date.now()/3600000)-Math.floor(d.retrieved/3600))*3600;d.payload.hourly.time=d.payload.hourly.time.map(t=>t+shift);return new Response(JSON.stringify(d.payload),{status:200,headers:{"Content-Type":"application/json"}})});
+ }
  if(String(url).startsWith("https://earthquake.usgs.gov/")){
    if(location.search.includes("offline"))return Promise.reject(new Error("simulated outage"));
    return realFetch("./snapshot.json",options);
@@ -21,7 +25,7 @@ window.fetch=(url,options)=>{
 };
 const started=Date.now();
 const timer=setInterval(()=>{
- if(document.querySelector("#refresh").disabled || !document.querySelector("#summary .stat") || (location.search.includes("map") && document.querySelector("#map-region").disabled)){
+ if(document.querySelector("#weather-refresh").disabled || document.querySelector("#refresh").disabled || !document.querySelector("#summary .stat") || (location.search.includes("map") && document.querySelector("#map-region").disabled)){
    if(Date.now()-started<15000)return;
  }
  clearInterval(timer);
@@ -31,6 +35,9 @@ const timer=setInterval(()=>{
    const status=document.querySelector("#status").textContent;
    const offline=location.search.includes("offline");
    check(status.includes(offline?"Saved snapshot":"USGS response"),"data provenance incorrect");
+   check(document.querySelector("#weather-mode").textContent.includes(offline?"OFFLINE":"REAL SOURCE"),"weather provenance incorrect");
+   check(document.querySelector("#wx-rain24").textContent.includes("mm"),"weather accumulation missing");
+   check(document.querySelector("#wx-soil").textContent.includes("m\u00b3/m\u00b3"),"soil water units missing");
    check(!offline||document.querySelector("#provenance").textContent.includes("Live refresh unavailable"),"outage not shown");
    check(document.querySelectorAll("#summary .stat").length===4,"summary missing");
    const city=document.querySelector("#city");city.value="shillong";city.dispatchEvent(new Event("change"));

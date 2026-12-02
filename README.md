@@ -1,4 +1,4 @@
-# AERIS-NER | Seismic event explorer
+# AERIS-NER | Landslide research and geospatial decision support
 
 **UNFINISHED / research prototype.** An independent, AI-assisted student project for Northeast India. The original phase-one project investigated landslide risk; this release provides a genuinely usable earthquake catalog explorer while the landslide research remains unfinished.
 
@@ -59,3 +59,11 @@ MapLibre license is included under docs/vendor; basemap and elevation attributio
 ## Map-first operations workspace
 
 Rebuilt from the original demonstration screenshots: map-first dark workspace, India/NER/pilot-terrain camera presets, layer visibility controls, compact operations sidebar, chronological earthquake playback, and a controllable 12-hour synthetic rainfall scenario. Scenario rainfall, soil saturation, temperature and displacement are illustrative inputs, not measured conditions or a landslide model. No risk index, historical match percentage, transport status or exposed population is fabricated. The pilot view uses approximate Meghalaya corridor coordinates and Terrarium elevation, not optical satellite imagery. Catalog provenance, filters and official records remain available.
+
+## Original project specification
+
+Originally proposed by **The Builders** for SIH26001, TEKATHON-5.0 (2026). Observe environmental and terrain signals; assess with an explainable index and historical evidence; inspect infrastructure exposure; simulate response scenarios. The present implementation is unfinished: the earthquake layer is supplementary; no calibrated landslide risk score, historical similarity, or infrastructure exposure estimate is available yet.
+
+The pilot weather panel uses Open-Meteo grid-model estimates for an approximate Meghalaya reference point. It totals rain only through the last completed model hour, rejects missing intervals rather than treating them as zero, displays volumetric surface soil water (not percent saturation), and distinguishes fresh source responses, dated offline snapshots, and separate synthetic simulations. Ground displacement is not measured.
+
+Reference resources from the original proposal: [GSI Bhusanket](https://bhusanket.gsi.gov.in/), [ISRO Landslide Atlas](https://www.isro.gov.in/Landslide_Atlas_India.html), [NDMA SACHET](https://sachet.ndma.gov.in/), [Open-Meteo](https://open-meteo.com/). The first three are reference links, not integrated data feeds.
