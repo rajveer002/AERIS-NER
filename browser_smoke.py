@@ -62,6 +62,28 @@ const timer=setInterval(()=>{
      check(!document.querySelector("#rain-label").hidden,"simulation label missing");
      document.querySelector("#map-rain").click();
      check(document.querySelector("#rain-label").hidden,"rain toggle failed");
+     const progress=document.querySelector("#scenario-progress");
+     progress.value="75";progress.dispatchEvent(new Event("input"));
+     check(document.querySelector("#scenario-stage").textContent==="Saturation exercise","scenario stage incorrect");
+     check(parseFloat(document.querySelector("#sim-rain").textContent)>100,"rainfall input did not advance");
+     check(parseFloat(document.querySelector("#sim-soil").textContent)>80,"soil input did not advance");
+     document.querySelector("#scenario-start").click();
+     check(!document.querySelector("#scenario-pause").disabled,"scenario start failed");
+     document.querySelector("#scenario-pause").click();
+     check(document.querySelector("#scenario-pause").disabled,"scenario pause failed");
+     document.querySelector("#scenario-reset").click();
+     check(progress.value==="0" && document.querySelector("#sim-rain").textContent.startsWith("24.0"),"scenario reset failed");
+     check(document.querySelector("#rain-label").hidden,"scenario reset left rain enabled");
+     const toggle=document.querySelector("#layer-events");toggle.click();check(!toggle.checked,"overlay toggle failed");toggle.click();
+     document.querySelector("#map-region").click();
+     check(document.querySelector("#view-label").textContent.includes("NER REGIONAL"),"regional camera control failed");
+     document.querySelector("#map-pilot").click();
+     check(document.querySelector("#view-label").textContent.includes("3D PILOT"),"pilot camera control failed");
+     check(document.querySelector("#map-terrain").getAttribute("aria-pressed")==="true","terrain activation failed");
+     document.querySelector("#map-india").click();
+     check(document.querySelector("#map-terrain").getAttribute("aria-pressed")==="false","terrain reset failed");
+     check(document.querySelector("#aeris-map").getBoundingClientRect().height>=390,"map too small");
+
    }
    check(document.documentElement.scrollWidth<=window.innerWidth+1,"page overflow");
  }catch(e){failures.push(String(e))}
